@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PKS | Admin Fee System</title>
+    
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --primary: #020617;
+            --accent: #fbbf24; 
+            --success: #16a34a;
+            --danger: #dc2626;
+            --bg: #f1f5f9;
+            --wa: #25d366;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); display: flex; height: 100vh; overflow: hidden; position: relative; }
+
+        .sidebar {
+            width: 300px; background: var(--primary); color: white;
+            padding: 2rem 1.2rem; display: flex; flex-direction: column;
+            position: relative; border-right: 3px solid var(--accent); 
+            overflow: hidden; z-index: 1; flex-shrink: 0;
+        }
+
+        #particleCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .sidebar-header, .filters-group, .user-logo-box { position: relative; z-index: 2; }
+
+        .school-logo-img {
+            width: 85px; height: 85px; object-fit: cover; border: 4px solid var(--accent);
+            padding: 5px; background: white; border-radius: 50%; margin: 0 auto 5px; display: block;
+            animation: morphing 6s ease-in-out infinite;
+        }
+        @keyframes morphing {
+            0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+            50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+        }
+
+        .sidebar-select { width: 100%; padding: 10px; background: #0f172a; color: white; border: 1px solid rgba(251,191,36,0.3); border-radius: 8px; outline: none; margin-bottom: 12px; font-weight: 600; font-size: 0.8rem; }
+
+        .main-panel { flex: 1; padding: 2rem; overflow-y: auto; position: relative; z-index: 1; }
+        .card { background: white; padding: 1.5rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-bottom: 2rem; border: 1px solid #e2e8f0; }
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .total-records-btn { background: #1e293b; color: white; padding: 10px 18px; border-radius: 12px; border-bottom: 3px solid var(--accent); font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; gap: 10px; }
+        .input-style { width: 100%; padding: 12px; border: 2px solid #f1f5f9; border-radius: 10px; font-weight: 600; outline: none; background: white; }
+        .input-style:focus { border-color: var(--accent); }
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; }
+        .btn-save { background: #1e40af; color: white; border: none; padding: 15px; border-radius: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-wa { background: var(--wa); color: white; border: none; padding: 15px; border-radius: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+
+        .history-item { 
+            background: white; border: 1px solid #e2e8f0; border-radius: 12px; 
+            padding: 12px 15px; margin-bottom: 10px; display: grid; 
+            grid-template-columns: 1.5fr 1fr 1fr 0.8fr; gap: 8px; align-items: center;
+        }
+        .label-sm { font-size: 0.55rem; color: #94a3b8; font-weight: 800; text-transform: uppercase; }
+        .val-md { font-size: 0.8rem; font-weight: 700; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .status-btn { border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-weight: 800; font-size: 0.65rem; }
+        .paid { background: #dcfce7; color: var(--success); }
+        .unpaid { background: #fee2e2; color: var(--danger); }
+        .action-icons { display: flex; gap: 12px; justify-content: flex-end; align-items: center; }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; overflow-y: auto; height: auto; }
+            .sidebar { 
+                width: 100%; height: auto; border-right: none; border-bottom: 3px solid var(--accent);
+                padding: 10px; flex-direction: row; justify-content: space-between; align-items: center;
+            }
+            .sidebar-header { display: flex; align-items: center; gap: 10px; }
+            .school-logo-img { width: 45px; height: 45px; margin: 0; }
+            .sidebar-header h2 { font-size: 0.75rem !important; }
+            .filters-group { width: 40%; display: flex; flex-direction: column; gap: 4px; }
+            .sidebar-select { margin-bottom: 0; padding: 4px; font-size: 0.65rem; }
+            .user-logo-box { display: none; }
+
+            .main-panel { padding: 1rem; }
+            .header-row { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .header-row > div:last-child { display: flex !important; width: 100%; justify-content: space-between; gap: 10px; }
+            #aiSearch { width: 50% !important; flex: 1; padding: 8px !important; }
+            .total-records-btn { flex: 1; padding: 8px; font-size: 0.75rem; justify-content: center; }
+
+            .grid-mobile-1 { grid-template-columns: 1fr !important; }
+            .grid-mobile-2 { grid-template-columns: 1fr 1fr !important; }
+
+            .history-item { 
+                display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+                justify-content: space-between !important; padding: 10px 8px !important; gap: 5px !important;
+            }
+            .history-item > div { flex: 1; min-width: 0; }
+            .val-md { font-size: 0.6rem !important; }
+            .status-btn { font-size: 0.5rem !important; padding: 4px 6px !important; }
+            .action-icons { gap: 8px !important; }
+        }
+
+        .user-logo-box { margin-top: auto; padding: 10px 0; text-align: center; }
+        .ar-flow-container {
+            position: relative; padding: 8px 15px; background: rgba(255,255,255,0.07);
+            border-radius: 10px; overflow: hidden; display: inline-block;
+        }
+        .ar-flow-container::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: conic-gradient(transparent, transparent, var(--accent), var(--accent));
+            animation: rotateBox 3s linear infinite;
+        }
+        .ar-flow-container::after {
+            content: ''; position: absolute; inset: 3px; background: var(--primary); border-radius: 7px; z-index: 1;
+        }
+        .ar-logo-text { position: relative; z-index: 2; font-size: 1rem; font-weight: 900; color: var(--accent); text-transform: uppercase; }
+        @keyframes rotateBox { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar" id="sidebarArea">
+        <canvas id="particleCanvas"></canvas>
+        <div class="sidebar-header">
+            <img src="123.jpg" class="school-logo-img" onerror="this.src='https://via.placeholder.com/80'">
+            <div>
+                <h2 style="color:white; font-size:1.1rem; font-weight:900;">PAK KNOWLEDGE SCHOOL</h2>
+                <p style="color:var(--accent); font-size:0.7rem; font-weight:800;">main bazar chung</p>
+            </div>
+        </div>
+
+        <div class="filters-group">
+            <select id="yF" class="sidebar-select" onchange="applyFilters()">
+                <option value="All">All Years</option>
+                <script>for(let i=2000; i<=3000; i++) document.write(`<option value="${i}">${i}</option>`);</script>
+            </select>
+            <select id="mF" class="sidebar-select" onchange="applyFilters()">
+                <option value="All">All Months</option>
+                <option value="Jan">Jan</option><option value="Feb">Feb</option><option value="Mar">Mar</option>
+                <option value="Apr">Apr</option><option value="May">May</option><option value="Jun">Jun</option>
+                <option value="Jul">Jul</option><option value="Aug">Aug</option><option value="Sep">Sep</option>
+                <option value="Oct">Oct</option><option value="Nov">Nov</option><option value="Dec">Dec</option>
+            </select>
+            <select id="dF" class="sidebar-select" onchange="applyFilters()">
+                <option value="All">All Days</option>
+                <script>for(let i=1; i<=31; i++) document.write(`<option value="${i}">${i}</option>`)</script>
+            </select>
+        </div>
+
+        <div class="user-logo-box">
+            <div class="ar-flow-container"><div class="ar-logo-text">AR-Flow</div></div>
+        </div>
+    </aside>
+
+    <main class="main-panel">
+        <div class="header-row">
+            <div><h2 style="font-weight:900; font-size:1.6rem; color:var(--primary);">Admin Fee System</h2><p id="liveClock" style="color:#94a3b8; font-size:0.8rem; font-weight:700;"></p></div>
+            <div style="display:flex; gap:12px; align-items:center;">
+                <div class="total-records-btn"><i data-lucide="users-2"></i> <span id="totalEntries">0</span></div>
+                <input type="text" id="aiSearch" oninput="applyFilters()" placeholder="Search..." class="input-style">
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap:1rem; margin-bottom: 1rem;" class="grid-mobile-1">
+                <input type="text" id="sName" class="input-style" placeholder="Student Full Name">
+                <input type="text" id="sRoll" class="input-style" placeholder="Roll No">
+                <select id="sClass" class="input-style">
+                    <option value="Nursery">Nursery</option>
+                    <script>for(let i=1; i<=12; i++) document.write(`<option value="${i} Class">${i} Class</option>`)</script>
+                </select>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.2rem;" class="grid-mobile-2">
+                <input type="number" id="f1" class="input-style" placeholder="Fee">
+                <input type="number" id="f2" class="input-style" placeholder="Fund">
+                <input type="number" id="f3" class="input-style" placeholder="Uniform">
+                <input type="number" id="f4" class="input-style" placeholder="Paper">
+            </div>
+            <div class="btn-group">
+                <button class="btn-save" onclick="saveRecord()"><i data-lucide="save"></i> SAVE</button>
+                <a href="https://wa.me/923036858516" target="_blank" class="btn-wa"><i data-lucide="message-circle"></i> WHATSAPP</a>
+            </div>
+        </div>
+
+        <h3 style="font-weight:800; margin-bottom:1rem; color:var(--primary);">Payment History</h3>
+        <div id="historyLayer"></div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+        setInterval(() => { document.getElementById('liveClock').innerText = new Date().toLocaleString(); }, 1000);
+
+        function saveRecord() {
+            const name = document.getElementById('sName').value;
+            const f1 = document.getElementById('f1').value || 0;
+            const f2 = document.getElementById('f2').value || 0;
+            const f3 = document.getElementById('f3').value || 0;
+            const f4 = document.getElementById('f4').value || 0;
+
+            if(!name) return alert("Bhai, naam likhen!");
+            
+            const total = Number(f1) + Number(f2) + Number(f3) + Number(f4);
+            const now = new Date();
+            const div = document.createElement('div');
+            div.className = "history-item";
+            div.setAttribute('data-day', now.getDate());
+            div.setAttribute('data-month', now.toLocaleString('default',{month:'short'}));
+            div.setAttribute('data-year', now.getFullYear());
+            div.setAttribute('data-name', name.toLowerCase());
+
+            div.innerHTML = `
+                <div><div class="label-sm">Name</div><div class="val-md">${name}</div></div>
+                <div><div class="label-sm">Total</div><div class="val-md" style="color:#1e40af">Rs. ${total}</div></div>
+                <div><button class="status-btn paid" onclick="this.classList.toggle('unpaid');this.innerText=this.classList.contains('unpaid')?'Unpaid':'Paid'">Paid</button></div>
+                <div class="action-icons">
+                    <i data-lucide="edit-3" style="width:18px;color:blue;cursor:pointer" onclick="editRecord(this, '${name}')"></i>
+                    <i data-lucide="trash-2" style="width:18px;color:red;cursor:pointer" onclick="this.closest('.history-item').remove(); applyFilters();"></i>
+                </div>
+            `;
+            document.getElementById('historyLayer').prepend(div);
+            lucide.createIcons();
+            applyFilters();
+            
+            document.getElementById('sName').value = "";
+            document.getElementById('f1').value = ""; document.getElementById('f2').value = "";
+            document.getElementById('f3').value = ""; document.getElementById('f4').value = "";
+        }
+
+        function editRecord(btn, name) {
+            document.getElementById('sName').value = name;
+            btn.closest('.history-item').remove();
+            applyFilters();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function applyFilters() {
+            const s = document.getElementById('aiSearch').value.toLowerCase();
+            const y = document.getElementById('yF').value;
+            const m = document.getElementById('mF').value;
+            const d = document.getElementById('dF').value;
+            const items = document.querySelectorAll('.history-item');
+            let count = 0;
+            items.forEach(item => {
+                const nMatch = item.getAttribute('data-name').includes(s);
+                const yMatch = (y === "All" || item.getAttribute('data-year') === y);
+                const mMatch = (m === "All" || item.getAttribute('data-month') === m);
+                const dMatch = (d === "All" || item.getAttribute('data-day') === d);
+                if(nMatch && yMatch && mMatch && dMatch) { 
+                    item.style.display = window.innerWidth > 768 ? "grid" : "flex"; 
+                    count++; 
+                } else { item.style.display = "none"; }
+            });
+            document.getElementById('totalEntries').innerText = count;
+        }
+
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        const sidebar = document.getElementById('sidebarArea');
+        let ps = [];
+        class P { 
+            constructor(){ this.init(); }
+            init(){
+                this.x = Math.random() * sidebar.offsetWidth; this.y = Math.random() * sidebar.offsetHeight; 
+                this.vx = (Math.random() - 0.5) * 1.5; this.vy = (Math.random() - 0.5) * 1.5;
+            }
+            up(){ 
+                this.x += this.vx; this.y += this.vy; 
+                if(this.x < 0 || this.x > sidebar.offsetWidth) this.vx *= -1; 
+                if(this.y < 0 || this.y > sidebar.offsetHeight) this.vy *= -1; 
+                ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(this.x, this.y, 2, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+        function initParticles() {
+            canvas.width = sidebar.offsetWidth; canvas.height = sidebar.offsetHeight; 
+            ps = []; for(let i=0; i<35; i++) ps.push(new P());
+        }
+        function anim(){ 
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            ps.forEach(p => p.up()); requestAnimationFrame(anim); 
+        }
+        initParticles(); anim();
+    </script>
+</body>
+</html>
